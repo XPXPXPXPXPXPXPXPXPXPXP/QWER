@@ -1,0 +1,524 @@
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>안으로 몰아치는 거친 파도 테두리</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;600;700;900&display=swap');
+
+        body {
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+            background-color: #0f172a; /* 어두운 심해 배경 */
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 2rem;
+            overflow-x: hidden;
+            perspective: 1000px;
+        }
+
+        /* ---------------------------------------------------
+         * 1. 4면 파도 마스크 (Wave Mask)
+         * --------------------------------------------------- */
+        :root {
+            --wave-top: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80'%3E%3Cpath d='M 0 80 L 0 40 Q 30 0 60 40 T 120 40 L 120 80 Z' fill='black'/%3E%3C/svg%3E");
+            --wave-bottom: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='80'%3E%3Cpath d='M 0 0 L 0 40 Q 30 80 60 40 T 120 40 L 120 0 Z' fill='black'/%3E%3C/svg%3E");
+            --wave-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='120'%3E%3Cpath d='M 80 0 L 40 0 Q 0 30 40 60 T 40 120 L 80 120 Z' fill='black'/%3E%3C/svg%3E");
+            --wave-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='120'%3E%3Cpath d='M 0 0 L 40 0 Q 80 30 40 60 T 40 120 L 0 120 Z' fill='black'/%3E%3C/svg%3E");
+            
+            /* 쓰나미용 거대 파도 마스크 */
+            --mega-wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='160'%3E%3Cpath d='M 0 160 L 0 80 Q 60 0 120 80 T 240 80 L 240 160 Z' fill='black'/%3E%3C/svg%3E");
+        }
+
+        .wave-border-layer {
+            position: absolute;
+            -webkit-mask-image: var(--wave-bottom), var(--wave-top), var(--wave-right), var(--wave-left);
+            -webkit-mask-size: 120px 80px, 120px 80px, 80px 120px, 80px 120px;
+            -webkit-mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+            -webkit-mask-position: 0 0, 0 100%, 0 0, 100% 0;
+            
+            mask-image: var(--wave-bottom), var(--wave-top), var(--wave-right), var(--wave-left);
+            mask-size: 120px 80px, 120px 80px, 80px 120px, 80px 120px;
+            mask-repeat: repeat-x, repeat-x, repeat-y, repeat-y;
+            mask-position: 0 0, 0 100%, 0 0, 100% 0;
+        }
+
+        /* ---------------------------------------------------
+         * 2. 거친 필터 및 안으로 몰아치는 파도 (Overtopping Waves)
+         * --------------------------------------------------- */
+        .storm-filter {
+            filter: url('#rough-storm') drop-shadow(0 0 20px rgba(14, 165, 233, 0.3));
+            transition: filter 0.3s ease;
+        }
+
+        .wave-ocean-1 {
+            inset: 20px; 
+            border-radius: 60px;
+            overflow: hidden;     
+            background: linear-gradient(135deg, #020617, #0369a1, #1e3a8a);
+            animation: rolling-wave-1 3s linear infinite, irregular-swell-1 7.3s ease-in-out infinite alternate; 
+            z-index: 5;
+            opacity: 0.8;
+            transform-origin: center;
+        }
+
+        .wave-ocean-3 {
+            inset: 10px; 
+            border-radius: 50px;  
+            overflow: hidden;
+            background: linear-gradient(135deg, #0ea5e9, #1e40af, #0284c7);
+            animation: rolling-wave-1 3.8s linear infinite, irregular-swell-3 8.1s ease-in-out infinite alternate; 
+            z-index: 4;
+            opacity: 0.7;
+            transform-origin: center;
+        }
+
+        .wave-ocean-2 {
+            inset: 0px; 
+            border-radius: 40px;
+            overflow: hidden;
+            background: linear-gradient(135deg, #38bdf8, #0284c7, #ffffff);
+            animation: rolling-wave-2 2.5s linear infinite reverse, irregular-swell-2 5.9s ease-in-out infinite alternate; 
+            z-index: 3;
+            opacity: 0.6;
+            transform-origin: center;
+        }
+
+        @keyframes rolling-wave-1 {
+            0% { mask-position: 0px 0, 0px 100%, 0 0px, 100% 0px; -webkit-mask-position: 0px 0, 0px 100%, 0 0px, 100% 0px; }
+            100% { mask-position: 120px 0, -120px 100%, 0 120px, 100% -120px; -webkit-mask-position: 120px 0, -120px 100%, 0 120px, 100% -120px; }
+        }
+
+        @keyframes rolling-wave-2 {
+            0% { mask-position: 0px 0, 0px 100%, 0 0px, 100% 0px; -webkit-mask-position: 0px 0, 0px 100%, 0 0px, 100% 0px; }
+            100% { mask-position: 120px 0, -120px 100%, 0 120px, 100% -120px; -webkit-mask-position: 120px 0, -120px 100%, 0 120px, 100% -120px; }
+        }
+
+        @keyframes irregular-swell-1 {
+            0%   { transform: scale(1.0) rotate(0deg); }
+            50%  { transform: scale(1.05) rotate(1deg); } 
+            100% { transform: scale(1.0) rotate(-1deg); }
+        }
+        @keyframes irregular-swell-2 {
+            0% { transform: scale(1) translate(0, 0); opacity: 0.6; }
+            35% { transform: scale(0.96) translate(3px, -3px); opacity: 0.8; }
+            65% { transform: scale(1.05) translate(-4px, 2px); opacity: 0.5; }
+            100% { transform: scale(1) translate(0, 0); opacity: 0.6; }
+        }
+        @keyframes irregular-swell-3 {
+            0% { transform: scale(1) translate(0, 0); opacity: 0.7; }
+            40% { transform: scale(1.06) translate(-2px, 5px); opacity: 0.85; }
+            70% { transform: scale(0.95) translate(4px, -4px); opacity: 0.6; }
+            100% { transform: scale(1) translate(0, 0); opacity: 0.7; }
+        }
+
+        /* ---------------------------------------------------
+         * 3. 카드 배 흔들림 & 어선 애니메이션
+         * --------------------------------------------------- */
+        .card-wrapper {
+            transition: transform 0.4s ease;
+            animation: boat-rocking 6s ease-in-out infinite; 
+            transform-origin: center bottom;
+        }
+        
+        .card-wrapper:hover {
+            transform: translateY(-8px) scale(1.02);
+            animation-play-state: paused; 
+        }
+
+        @keyframes boat-rocking {
+            0% { transform: translateY(8px) rotate(-1.5deg); }
+            50% { transform: translateY(-12px) rotate(2deg); }
+            100% { transform: translateY(8px) rotate(-1.5deg); }
+        }
+
+        .fishing-boat {
+            position: absolute;
+            color: #cbd5e1;
+            z-index: 4; 
+        }
+
+        .top-boat {
+            top: -10px; 
+            left: -10%;
+            font-size: 2.5rem;
+            animation: sweep-boat 8s linear infinite;
+        }
+
+        .bottom-boat {
+            bottom: -10px;
+            right: -10%;
+            font-size: 1.8rem;
+            color: #94a3b8;
+            animation: sweep-boat-reverse 11s linear infinite;
+        }
+
+        @keyframes sweep-boat {
+            0%   { left: -10%; top: 10px; transform: rotate(20deg); }
+            10%  { left: 0%;   top: -30px; transform: rotate(-45deg); }
+            20%  { left: 15%;  top: 15px; transform: rotate(60deg); }
+            30%  { left: 30%;  top: -25px; transform: rotate(-35deg); }
+            40%  { left: 45%;  top: 10px; transform: rotate(50deg); }
+            50%  { left: 60%;  top: -35px; transform: rotate(-55deg); }
+            60%  { left: 75%;  top: 5px; transform: rotate(40deg); }
+            70%  { left: 85%;  top: -25px; transform: rotate(-30deg); }
+            80%  { left: 95%;  top: 10px; transform: rotate(55deg); }
+            100% { left: 110%; top: -10px; transform: rotate(-20deg); }
+        }
+
+        @keyframes sweep-boat-reverse {
+            0%   { right: -10%; bottom: 5px; transform: scaleX(-1) rotate(-20deg); }
+            15%  { right: 10%;  bottom: -25px; transform: scaleX(-1) rotate(40deg); }
+            30%  { right: 30%;  bottom: 15px; transform: scaleX(-1) rotate(-55deg); }
+            45%  { right: 50%;  bottom: -30px; transform: scaleX(-1) rotate(35deg); }
+            60%  { right: 70%;  bottom: 10px; transform: scaleX(-1) rotate(-45deg); }
+            75%  { right: 90%;  bottom: -35px; transform: scaleX(-1) rotate(50deg); }
+            100% { right: 110%; bottom: 5px; transform: scaleX(-1) rotate(-20deg); }
+        }
+
+        /* ---------------------------------------------------
+         * 4. 내부 콘텐츠 스타일링
+         * --------------------------------------------------- */
+        .inner-content {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+        }
+
+        /* 커스텀 슬라이더 스타일 */
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #0284c7;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(2, 132, 199, 0.5);
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* ---------------------------------------------------
+         * 5. EXTREME TSUNAMI EFFECT (미친 웅장함)
+         * --------------------------------------------------- */
+        .tsunami-layer {
+            position: absolute;
+            bottom: 0;
+            left: -40vw;
+            width: 180vw;
+            height: 180vh;
+            transform: translateY(100%);
+            -webkit-mask-image: var(--mega-wave), linear-gradient(black, black);
+            -webkit-mask-size: 240px 160px, 100% calc(100% - 159px);
+            -webkit-mask-repeat: repeat-x, no-repeat;
+            -webkit-mask-position: 0 0, 0 160px;
+            
+            mask-image: var(--mega-wave), linear-gradient(black, black);
+            mask-size: 240px 160px, 100% calc(100% - 159px);
+            mask-repeat: repeat-x, no-repeat;
+            mask-position: 0 0, 0 160px;
+            
+            /* 파도를 완전히 찢어버리는 전용 메가 스톰 필터 적용 */
+            filter: url('#mega-storm');
+            will-change: transform, filter;
+        }
+
+        .tsunami-layer-1 { background: linear-gradient(to top, #020617, #1e3a8a); z-index: 98; opacity: 0.95; }
+        .tsunami-layer-2 { background: linear-gradient(to top, #0284c7, #38bdf8); z-index: 99; opacity: 0.9; }
+        .tsunami-layer-3 { background: linear-gradient(to top, #7dd3fc, #ffffff); z-index: 100; opacity: 0.85; }
+
+        .tsunami-active .tsunami-layer-1 { animation: mega-tsunami-deep 4s cubic-bezier(0.1, 0.9, 0.2, 1) forwards; }
+        .tsunami-active .tsunami-layer-2 { animation: mega-tsunami-mid 3.8s cubic-bezier(0.1, 0.9, 0.2, 1) 0.1s forwards; }
+        .tsunami-active .tsunami-layer-3 { animation: mega-tsunami-foam 3.5s cubic-bezier(0.1, 0.9, 0.2, 1) 0.2s forwards; }
+        
+        .tsunami-active #tsunami-text {
+            animation: mega-text-surge 4.5s ease-in-out forwards;
+        }
+
+        .tsunami-flash {
+            position: absolute;
+            inset: 0;
+            background: white;
+            z-index: 105;
+            opacity: 0;
+            pointer-events: none;
+            mix-blend-mode: overlay;
+        }
+        .tsunami-active .tsunami-flash {
+            animation: thunderstorm-flash 4.5s ease-in-out forwards;
+        }
+
+        @keyframes mega-tsunami-deep {
+            0% { transform: translateY(100%) scaleX(1) skewX(0deg); }
+            35% { transform: translateY(-5%) scaleX(1.5) skewX(10deg); }
+            60% { transform: translateY(15%) scaleX(1.2) skewX(-15deg); }
+            100% { transform: translateY(100%) scaleX(1) skewX(0deg); }
+        }
+
+        @keyframes mega-tsunami-mid {
+            0% { transform: translateY(100%) scaleX(1) rotate(0deg); }
+            30% { transform: translateY(-15%) scaleX(1.8) rotate(12deg); }
+            55% { transform: translateY(20%) scaleX(1.4) rotate(-15deg); }
+            100% { transform: translateY(100%) scaleX(1) rotate(0deg); }
+        }
+
+        @keyframes mega-tsunami-foam {
+            0% { transform: translateY(100%) scaleX(1) rotate(0deg); }
+            25% { transform: translateY(-35%) scaleX(2.2) rotate(-18deg); } 
+            50% { transform: translateY(25%) scaleX(1.6) rotate(20deg); }
+            100% { transform: translateY(100%) scaleX(1) rotate(0deg); }
+        }
+
+        @keyframes mega-text-surge {
+            0% { opacity: 0; transform: translateY(300px) scale(0.1) rotate(20deg); filter: blur(30px); }
+            20% { opacity: 1; transform: translateY(0) scale(1.6) rotate(-8deg); filter: blur(0px); }
+            25% { opacity: 1; transform: translateY(0) scale(1.3) rotate(5deg); filter: blur(0px); }
+            35% { opacity: 1; transform: translateY(0) scale(1.5) rotate(-2deg); filter: blur(0px); }
+            60% { opacity: 1; transform: translateY(0) scale(1.5) rotate(0deg); filter: blur(0px); }
+            100% { opacity: 0; transform: translateY(-100px) scale(3); filter: blur(20px); }
+        }
+
+        @keyframes thunderstorm-flash {
+            0%, 18% { opacity: 0; background: white; }
+            20% { opacity: 0.9; background: white; } 
+            22% { opacity: 0; }
+            25% { opacity: 1; background: #e0f2fe; } 
+            28% { opacity: 0.2; }
+            32% { opacity: 0.8; background: white; } 
+            50%, 100% { opacity: 0; }
+        }
+        
+        .shake-active {
+            animation: violent-shake 1.8s cubic-bezier(0.36, 0.07, 0.19, 0.97) both !important;
+        }
+        
+        @keyframes violent-shake {
+            0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1); }
+            10% { transform: translate3d(-40px, -50px, 0) rotate(-8deg) scale(1.05); }
+            20% { transform: translate3d(50px, 40px, 0) rotate(10deg) scale(0.95); }
+            30% { transform: translate3d(-60px, -60px, 0) rotate(-12deg) scale(1.1); }
+            40% { transform: translate3d(70px, 50px, 0) rotate(15deg) scale(0.9); }
+            50% { transform: translate3d(-50px, 70px, 0) rotate(-10deg) scale(1.08); }
+            60% { transform: translate3d(60px, -50px, 0) rotate(12deg) scale(0.92); }
+            70% { transform: translate3d(-40px, -30px, 0) rotate(-6deg) scale(1.02); }
+            80% { transform: translate3d(30px, 30px, 0) rotate(6deg) scale(0.98); }
+            90% { transform: translate3d(-15px, -15px, 0) rotate(-2deg) scale(1); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SVG 특수 필터 모음 -->
+    <svg width="0" height="0" class="absolute hidden">
+        <defs>
+            <!-- 1. 기본 테두리용 거친 파도 필터 (연산량 최적화: numOctaves 3 -> 2, 기본값 하향) -->
+            <filter id="rough-storm" x="-20%" y="-20%" width="140%" height="140%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.01" numOctaves="2" result="noise">
+                    <animate id="turb-anim" attributeName="baseFrequency" values="0.01; 0.025; 0.015; 0.03; 0.01" dur="11s" repeatCount="indefinite" />
+                </feTurbulence>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G">
+                    <animate id="disp-anim" attributeName="scale" values="5; 15; 8; 20; 5" dur="7s" repeatCount="indefinite" />
+                </feDisplacementMap>
+            </filter>
+
+            <!-- 2. 쓰나미 전용: 극한의 메가 스톰 필터 (연산량 최적화: numOctaves 6 -> 3) -->
+            <filter id="mega-storm" x="-50%" y="-50%" width="200%" height="200%">
+                <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="3" result="noise">
+                    <animate attributeName="baseFrequency" values="0.04; 0.12; 0.05; 0.15; 0.04" dur="2s" repeatCount="indefinite" />
+                </feTurbulence>
+                <feDisplacementMap in="SourceGraphic" in2="noise" scale="120" xChannelSelector="R" yChannelSelector="G">
+                    <animate attributeName="scale" values="50; 200; 100; 250; 50" dur="1.5s" repeatCount="indefinite" />
+                </feDisplacementMap>
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- 최상단 컨테이너 -->
+    <div class="card-wrapper relative max-w-4xl w-full z-10">
+        
+        <!-- 실제 콘텐츠 영역 (흰색 카드) -->
+        <div class="inner-content relative z-10 rounded-3xl p-10 md:p-14 m-12 md:m-16 flex flex-col md:flex-row items-center gap-12 shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-slate-100">
+            
+            <!-- 왼쪽: 프로필 이미지 및 사진 추가 영역 -->
+            <div class="flex flex-col gap-5 flex-shrink-0 relative z-20 w-40 md:w-56"> 
+                <div class="w-40 h-40 md:w-56 md:h-56 rounded-[2rem] bg-slate-900 flex items-center justify-center shadow-2xl overflow-hidden relative group mx-auto">
+                    <i class="fas fa-water text-5xl md:text-6xl text-sky-400 drop-shadow-lg transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6"></i>
+                </div>
+                
+                <!-- 2x2 사진 갤러리 (기존 '사진 추가' 빈 공간 대체) -->
+                <div class="grid grid-cols-2 gap-2 mx-auto w-full">
+                    <div class="aspect-square bg-slate-100 rounded-xl border-2 border-transparent overflow-hidden shadow-sm hover:shadow-md group cursor-pointer">
+                        <img src="images/여왕.jpg" alt="여왕" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" onerror="this.onerror=null; this.src='https://placehold.co/150x150/0ea5e9/ffffff?text=여왕'">
+                    </div>
+                    <div class="aspect-square bg-slate-100 rounded-xl border-2 border-transparent overflow-hidden shadow-sm hover:shadow-md group cursor-pointer">
+                        <img src="images/진짜 안죽음.jpeq" alt="진짜 안죽음" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" onerror="this.onerror=null; this.src='https://placehold.co/150x150/0ea5e9/ffffff?text=진짜+안죽음'">
+                    </div>
+                    <div class="aspect-square bg-slate-100 rounded-xl border-2 border-transparent overflow-hidden shadow-sm hover:shadow-md group cursor-pointer">
+                        <img src="images/폭8.webp" alt="폭8" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" onerror="this.onerror=null; this.src='https://placehold.co/150x150/0ea5e9/ffffff?text=폭8'">
+                    </div>
+                    <div class="aspect-square bg-slate-50 rounded-xl border-2 border-dashed border-slate-300 flex flex-col items-center justify-center cursor-pointer hover:border-sky-400 hover:bg-sky-50 transition-all group shadow-sm hover:shadow-md">
+                        <i class="fas fa-plus text-slate-300 group-hover:text-sky-500 text-lg transition-transform group-hover:scale-125 duration-300"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 오른쪽: 텍스트 정보 및 제어판 (복구됨) -->
+            <div class="flex-1 text-center md:text-left space-y-6 relative z-20">
+                <div>
+                    <span class="inline-block py-1.5 px-4 rounded-full bg-slate-100 text-slate-600 text-xs font-black tracking-widest mb-3 uppercase">
+                        Interactive Waves
+                    </span>
+                    <h1 class="text-3xl md:text-4xl font-black mb-3 text-slate-900 tracking-tight leading-snug">
+                        안녕하세요,<br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-600 to-blue-800">월파(Overtopping) 마스터</span>입니다.
+                    </h1>
+                    <p class="text-slate-600 font-medium leading-relaxed text-base">
+                        제 테두리는 배경 밖으로 퍼지지 않습니다. <b>중앙의 카드를 향해 안쪽으로 거세게 몰아치며 조여듭니다!</b>
+                        아래 슬라이더를 통해 파도의 거칠기를 직접 제어해보세요. 🌊
+                    </p>
+                </div>
+
+                <!-- 파도 거칠기 제어 패널 -->
+                <div class="pt-2">
+                    <div class="bg-slate-50 rounded-2xl p-5 border border-slate-200 shadow-inner">
+                        <div class="flex items-center gap-2 mb-3">
+                            <i class="fas fa-sliders-h text-sky-500"></i>
+                            <h3 class="font-bold text-slate-800 text-sm">파도 제어판</h3>
+                        </div>
+                        <label for="roughness-slider" class="flex justify-between items-center text-sm font-bold text-slate-700 mb-2">
+                            <span>거칠기 (Roughness)</span>
+                            <span id="roughness-val" class="text-sky-600 font-black text-lg">0.5x</span>
+                        </label>
+                        <!-- 초기값을 0.5, 최대값을 2.0으로 낮춰 부하 방지 -->
+                        <input type="range" id="roughness-slider" min="0" max="2" step="0.1" value="0.5" 
+                               class="w-full h-2 bg-slate-300 rounded-lg appearance-none cursor-pointer outline-none">
+                        
+                        <div class="flex justify-between text-[10px] text-slate-400 mt-3 font-bold uppercase tracking-wider px-1">
+                            <span>잔잔함 (Calm)</span>
+                            <span>거침 (Rough)</span>
+                            <span>광란 (Extreme)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pt-4 flex justify-center md:justify-start gap-3 border-t-2 border-slate-100 mt-2">
+                    <button id="btn-magnificence" class="px-7 py-3 rounded-full bg-slate-900 text-white text-sm font-bold hover:bg-sky-600 hover:shadow-[0_0_30px_rgba(14,165,233,0.8)] transition-all transform hover:-translate-y-1">
+                        웅장함 확인하기 (쓰나미)
+                    </button>
+                    <button class="px-7 py-3 rounded-full border-2 border-slate-300 text-slate-700 text-sm font-bold hover:border-slate-900 hover:text-slate-900 transition-all">
+                        연락하기
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 카드 테두리를 덮는 실제 파도 레이어 -->
+        <div class="storm-filter absolute -inset-2 z-30 pointer-events-none">
+            <div class="wave-border-layer wave-ocean-1"></div>
+            <div class="wave-border-layer wave-ocean-3"></div>
+
+            <div class="fishing-boat top-boat">
+                <svg viewBox="0 0 100 80" fill="currentColor" width="1.5em" height="1.2em">
+                    <rect x="51" y="10" width="4" height="40" rx="2" />
+                    <rect x="41" y="25" width="24" height="4" rx="2" />
+                    <path d="M 45 30 L 15 30 C 12 30 10 32 10 35 L 10 55 L 50 55 L 50 35 C 50 32 48 30 45 30 Z" />
+                    <rect x="16" y="38" width="10" height="8" rx="2" fill="#0f172a" />
+                    <rect x="32" y="38" width="10" height="8" rx="2" fill="#0f172a" />
+                    <path d="M 95 55 L 5 55 C 2 55 0 57 2 60 L 10 75 C 12 78 16 80 20 80 L 75 80 C 82 80 88 76 92 70 L 98 58 C 99 56 98 55 95 55 Z" />
+                </svg>
+            </div>
+            
+            <div class="fishing-boat bottom-boat">
+                <svg viewBox="0 0 100 80" fill="currentColor" width="1.5em" height="1.2em">
+                    <rect x="51" y="10" width="4" height="40" rx="2" />
+                    <rect x="41" y="25" width="24" height="4" rx="2" />
+                    <path d="M 45 30 L 15 30 C 12 30 10 32 10 35 L 10 55 L 50 55 L 50 35 C 50 32 48 30 45 30 Z" />
+                    <rect x="16" y="38" width="10" height="8" rx="2" fill="#0f172a" />
+                    <rect x="32" y="38" width="10" height="8" rx="2" fill="#0f172a" />
+                    <path d="M 95 55 L 5 55 C 2 55 0 57 2 60 L 10 75 C 12 78 16 80 20 80 L 75 80 C 82 80 88 76 92 70 L 98 58 C 99 56 98 55 95 55 Z" />
+                </svg>
+            </div>
+
+            <div class="wave-border-layer wave-ocean-2"></div>
+        </div>
+    </div>
+
+    <!-- 몰아치는 거대한 파도 오버레이 -->
+    <div id="tsunami-container" class="fixed inset-0 z-[9999] pointer-events-none hidden overflow-hidden">
+        <div class="tsunami-flash"></div>
+        <div class="tsunami-layer tsunami-layer-1"></div>
+        <div class="tsunami-layer tsunami-layer-2"></div>
+        <div class="tsunami-layer tsunami-layer-3"></div>
+        <div class="absolute inset-0 flex items-center justify-center z-[101]">
+            <h2 id="tsunami-text" class="text-transparent bg-clip-text bg-gradient-to-b from-white to-sky-200 text-7xl md:text-9xl font-black opacity-0 drop-shadow-[0_10px_30px_rgba(0,0,0,1)] tracking-[0.5em] text-center ml-[0.5em]">
+                웅장함
+            </h2>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const btn = document.getElementById('btn-magnificence');
+            const tsunamiContainer = document.getElementById('tsunami-container');
+            const card = document.querySelector('.card-wrapper');
+
+            btn.addEventListener('click', () => {
+                if (tsunamiContainer.classList.contains('tsunami-active')) return;
+
+                tsunamiContainer.classList.remove('hidden');
+                void tsunamiContainer.offsetWidth; 
+
+                tsunamiContainer.classList.add('tsunami-active');
+                
+                // 파도가 카드를 때리는 찰나(약 0.9초)에 지진급 화면 흔들림!
+                setTimeout(() => {
+                    card.classList.add('shake-active');
+                }, 900); 
+
+                setTimeout(() => {
+                    tsunamiContainer.classList.remove('tsunami-active');
+                    tsunamiContainer.classList.add('hidden');
+                    card.classList.remove('shake-active');
+                }, 5000);
+            });
+
+            // --- 파도 거칠기 슬라이더 로직 ---
+            const roughnessSlider = document.getElementById('roughness-slider');
+            const roughnessValDisplay = document.getElementById('roughness-val');
+            
+            // 조작할 SVG 애니메이션 엘리먼트 가져오기
+            const turbAnim = document.getElementById('turb-anim');
+            const dispAnim = document.getElementById('disp-anim');
+
+            // 기본 필터 세팅값 (더 약하고 부드러운 값으로 하향 조정)
+            const baseTurbValues = [0.01, 0.025, 0.015, 0.03, 0.01];
+            const baseDispValues = [5, 15, 8, 20, 5];
+
+            roughnessSlider.addEventListener('input', (e) => {
+                const val = parseFloat(e.target.value);
+                roughnessValDisplay.textContent = val.toFixed(1) + 'x';
+                
+                // 0일 경우 완전히 잔잔하게 만듦 (필터 효과 최소화)
+                if (val === 0) {
+                    turbAnim.setAttribute('values', '0.001; 0.001');
+                    dispAnim.setAttribute('values', '0; 0');
+                } else {
+                    // 슬라이더 값에 비례하여 난기류 빈도(Turbulence)와 왜곡 강도(Displacement) 조절
+                    const newTurb = baseTurbValues.map(v => (v * Math.max(0.1, val)).toFixed(4)).join('; ');
+                    const newDisp = baseDispValues.map(v => (v * val).toFixed(1)).join('; ');
+                    
+                    turbAnim.setAttribute('values', newTurb);
+                    dispAnim.setAttribute('values', newDisp);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
